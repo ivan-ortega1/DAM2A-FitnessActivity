@@ -29,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import org.insbaixcamp.appfitnessivanortega.ui.screens.EditProfileScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.ProfileScreen
+import org.insbaixcamp.appfitnessivanortega.ui.screens.RoutineScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.WeightTrackingScreen
 import org.insbaixcamp.appfitnessivanortega.ui.theme.AppFitnessIvanOrtegaTheme
 
@@ -123,16 +124,6 @@ fun FitnessApp() {
                 }
             }
         }
-    }
-}
-
-@Composable
-fun RoutineScreen() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = "Rutina (Pròximament)", fontSize = 20.sp)
     }
 }
 

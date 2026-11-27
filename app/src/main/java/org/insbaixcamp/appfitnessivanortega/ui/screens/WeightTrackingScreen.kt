@@ -38,8 +38,7 @@ fun WeightTrackingScreen(
 ) {
     val tag = "WeightTrackingScreen"
     val weightTrackingList = remember { mutableStateListOf<WeightTracking>() }
-    var pesNouText by remember { mutableStateOf("") }
-
+    var pesNouText by remember { mutableStateOf(pesActual.toString()) }
     var pesActual by remember { mutableStateOf(pesActual) }
 
     LazyColumn(
