@@ -29,9 +29,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import org.insbaixcamp.appfitnessivanortega.ui.screens.EditProfileScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.ProfileScreen
-import org.insbaixcamp.appfitnessivanortega.ui.screens.RoutineScreen
+import org.insbaixcamp.appfitnessivanortega.ui.screens.ExerciseScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.WeightTrackingScreen
 import org.insbaixcamp.appfitnessivanortega.ui.theme.AppFitnessIvanOrtegaTheme
+import org.insbaixcamp.appfitnessivanortega.vm.ExerciseViewModel
 
 enum class AppScreen(val title: String, val icon: ImageVector) {
     PROFILE("Perfil", Icons.Default.Person),
@@ -120,7 +121,7 @@ fun FitnessApp() {
                     )
                 }
                 AppScreen.ROUTINE -> {
-                    RoutineScreen()
+                    ExerciseScreen()
                 }
             }
         }
