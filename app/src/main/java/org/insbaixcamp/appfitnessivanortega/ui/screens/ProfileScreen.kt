@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -71,7 +72,8 @@ fun ProfileScreen(
                         contentDescription = null,
                         Modifier
                             .size(22.dp)
-                            .clip(CircleShape)
+                            .clip(CircleShape),
+                        colorFilter = ColorFilter.tint(Color.White)
                     )
                     Text(text = "Edat", color = Color.Gray)
                     // Calcular edat a partir de la data de naixement (format "dd/mm/aaaa")
@@ -97,7 +99,8 @@ fun ProfileScreen(
                             contentDescription = null,
                             Modifier
                                 .size(22.dp)
-                                .clip(CircleShape)
+                                .clip(CircleShape),
+                            colorFilter = ColorFilter.tint(Color.White)
                         )
                     }else if(genere=="Dona"){
                         Image(
@@ -105,7 +108,8 @@ fun ProfileScreen(
                             contentDescription = null,
                             Modifier
                                 .size(22.dp)
-                                .clip(CircleShape)
+                                .clip(CircleShape),
+                            colorFilter = ColorFilter.tint(Color.White)
                         )
                     }
 
@@ -118,7 +122,8 @@ fun ProfileScreen(
                         contentDescription = null,
                         Modifier
                             .size(22.dp)
-                            .clip(CircleShape)
+                            .clip(CircleShape),
+                        colorFilter = ColorFilter.tint(Color.White)
                     )
                     Text(text = "Alçada", color = Color.Gray)
                     Text(text = "$alcada cm", fontWeight = FontWeight.Bold)
@@ -129,7 +134,8 @@ fun ProfileScreen(
                         contentDescription = null,
                         Modifier
                             .size(22.dp)
-                            .clip(CircleShape)
+                            .clip(CircleShape),
+                        colorFilter = ColorFilter.tint(Color.White)
                     )
                     Text(text = "Pes", color = Color.Gray)
                     Text(text = "$pes kg", fontWeight = FontWeight.Bold)
