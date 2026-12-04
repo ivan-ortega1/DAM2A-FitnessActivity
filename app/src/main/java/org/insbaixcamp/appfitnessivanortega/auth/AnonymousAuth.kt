@@ -7,7 +7,6 @@ import android.widget.Toast
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
 import com.google.firebase.Firebase
 
 /**
@@ -23,7 +22,7 @@ class AnonymousAuth : Activity() {
         super.onCreate(savedInstanceState)
         // [START initialize_auth]
         // Initialize Firebase Auth
-        auth = Firebase.auth
+        auth = FirebaseAuth.getInstance()
         // [END initialize_auth]
     }
 

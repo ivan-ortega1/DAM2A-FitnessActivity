@@ -26,22 +26,17 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.sp
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
 import org.insbaixcamp.appfitnessivanortega.ui.screens.EditProfileScreen
-import org.insbaixcamp.appfitnessivanortega.ui.screens.ProfileScreen
+import org.insbaixcamp.appfitnessivanortega.ui.screens.EditRoutineScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.ExerciseScreen
+import org.insbaixcamp.appfitnessivanortega.ui.screens.ProfileScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.RoutineScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.WeightTrackingScreen
 import org.insbaixcamp.appfitnessivanortega.ui.theme.AppFitnessIvanOrtegaTheme
-import org.insbaixcamp.appfitnessivanortega.vm.ExerciseViewModel
 
 enum class AppScreen(val title: String, val icon: ImageVector) {
     PROFILE("Perfil", Icons.Default.Person),
@@ -58,23 +53,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val TAG = "MainActivity"
 
-        auth = Firebase.auth
+        auth = FirebaseAuth.getInstance()
         auth.signInAnonymously()
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
-                    // Sign in success, update UI with the signed-in user's information
                     Log.d(TAG, "signInAnonymously:success")
-                    val user = auth.currentUser
-                    auth.currentUser?.uid
                 } else {
-                    // If sign in fails, display a message to the user.
                     Log.w(TAG, "signInAnonymously:failure", task.exception)
                     Toast.makeText(
                         baseContext,
                         "Authentication failed.",
                         Toast.LENGTH_SHORT,
                     ).show()
-                    auth.currentUser?.uid
                 }
             }
         setContent {
@@ -88,6 +78,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun FitnessApp() {
     var currentScreen by remember { mutableStateOf(AppScreen.PROFILE) }
+    var editantRutina by remember { mutableStateOf(false) }
 
     var nom: String by remember { mutableStateOf("Iván Ortega") }
     var email: String by remember { mutableStateOf("ivan.ortega1@insbaixcamp.cat") }
@@ -103,17 +94,21 @@ fun FitnessApp() {
         mutableIntStateOf(R.drawable.ic_launcher_background)
     }
 
+    val showBottomBar = !editant && !editantRutina
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            NavigationBar {
-                AppScreen.entries.forEach { screen ->
-                    NavigationBarItem(
-                        selected = currentScreen == screen,
-                        onClick = { currentScreen = screen },
-                        label = { Text(screen.title) },
-                        icon = { Icon(screen.icon, contentDescription = screen.title) }
-                    )
+            if (showBottomBar) {
+                NavigationBar {
+                    AppScreen.entries.forEach { screen ->
+                        NavigationBarItem(
+                            selected = currentScreen == screen,
+                            onClick = { currentScreen = screen },
+                            label = { Text(screen.title) },
+                            icon = { Icon(screen.icon, contentDescription = screen.title) }
+                        )
+                    }
                 }
             }
         }
@@ -157,7 +152,16 @@ fun FitnessApp() {
                     ExerciseScreen()
                 }
                 AppScreen.ROUTINE -> {
-                    RoutineScreen()
+                    if (editantRutina) {
+                        EditRoutineScreen(
+                            onSaved = { editantRutina = false },
+                            onCancel = { editantRutina = false }
+                        )
+                    } else {
+                        RoutineScreen(
+                            onAddRoutineClick = { editantRutina = true }
+                        )
+                    }
                 }
             }
         }
