@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Person
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import org.insbaixcamp.appfitnessivanortega.ui.screens.EditProfileScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.ProfileScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.ExerciseScreen
+import org.insbaixcamp.appfitnessivanortega.ui.screens.RoutineScreen
 import org.insbaixcamp.appfitnessivanortega.ui.screens.WeightTrackingScreen
 import org.insbaixcamp.appfitnessivanortega.ui.theme.AppFitnessIvanOrtegaTheme
 import org.insbaixcamp.appfitnessivanortega.vm.ExerciseViewModel
@@ -37,7 +39,8 @@ import org.insbaixcamp.appfitnessivanortega.vm.ExerciseViewModel
 enum class AppScreen(val title: String, val icon: ImageVector) {
     PROFILE("Perfil", Icons.Default.Person),
     WEIGHT("Pes", Icons.Default.MonitorWeight),
-    ROUTINE("Rutina", Icons.Default.FitnessCenter)
+    EXERCISE("Exercisis", Icons.Default.FitnessCenter),
+    ROUTINE("Rutines", Icons.Default.Checklist)
 }
 
 class MainActivity : ComponentActivity() {
@@ -120,8 +123,11 @@ fun FitnessApp() {
                         alcada = alcada
                     )
                 }
-                AppScreen.ROUTINE -> {
+                AppScreen.EXERCISE -> {
                     ExerciseScreen()
+                }
+                AppScreen.ROUTINE -> {
+                    RoutineScreen()
                 }
             }
         }

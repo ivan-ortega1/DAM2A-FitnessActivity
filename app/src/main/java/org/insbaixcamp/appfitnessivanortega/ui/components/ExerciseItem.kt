@@ -40,8 +40,8 @@ fun ExerciseItem(exercise: Exercise) {
             )
             // Imatge
             Column() {
-                Text(exercise.name.replaceFirstChar { it.uppercase() }, modifier = Modifier.padding(horizontal = 16.dp), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(exercise.bodyParts.joinToString(separator = ", "), modifier = Modifier.padding(horizontal = 16.dp), color = androidx.compose.ui.graphics.Color.LightGray, fontSize = 14.sp)
+                Text(exercise.name.replaceFirstChar { it.uppercase() }, modifier = Modifier.padding(start = 10.dp, top = 5.dp), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(exercise.bodyParts.joinToString(separator = ", "), modifier = Modifier.padding(horizontal = 10.dp), color = androidx.compose.ui.graphics.Color.DarkGray, fontSize = 14.sp)
                 // Text(exercise.equipments.joinToString(separator = ", "), modifier = Modifier.padding(horizontal = 16.dp), color = androidx.compose.ui.graphics.Color.LightGray)
                 // Text(exercise.targetMuscles.joinToString())
                 // Text(exercise.instructions.joinToString())
