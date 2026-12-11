@@ -30,7 +30,12 @@ jobs:
             echo "Error: falta el secret GOOGLE_SERVICES_JSON"
             exit 1
           fi
+
           printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+          python3 -m json.tool app/google-services.json > /dev/null
+
+          echo "Configuració Firebase generada correctament."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -70,7 +75,12 @@ jobs:
             echo "Error: falta el secret GOOGLE_SERVICES_JSON"
             exit 1
           fi
+
           printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+          python3 -m json.tool app/google-services.json > /dev/null
+
+          echo "Configuració Firebase generada correctament."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -125,7 +135,12 @@ jobs:
             echo "Error: falta el secret GOOGLE_SERVICES_JSON"
             exit 1
           fi
+
           printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+          python3 -m json.tool app/google-services.json > /dev/null
+
+          echo "Configuració Firebase generada correctament."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
