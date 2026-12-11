@@ -7,7 +7,8 @@ on:
     branches: [ "master" ]
 
 jobs:
-  build:
+  unit-tests:
+    name: Unit Tests
     runs-on: ubuntu-latest
 
     steps:
