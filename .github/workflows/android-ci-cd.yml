@@ -38,6 +38,16 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew :app:testDebugUnitTest
 
+      - name: Desar informes de les proves unitàries
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-tests-report
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+          retention-days: 15
+
   android-lint:
     name: Android Lint
     runs-on: ubuntu-latest
@@ -67,6 +77,27 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew :app:lintDebug
+
+      - name: Show errors, warnings and hints
+        if: always()
+        run: |
+          REPORT="app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt"
+          
+          if [ -f "$REPORT" ]; then
+          cat "$REPORT"
+          else
+          echo "No s'ha generat l'informe de Lint"
+          fi
+
+          - name: Desar informes Android Lint
+            if: always()
+            uses: actions/upload-artifact@v4
+            with:
+              name: android-lint-report
+              path: |
+                app/build/reports/lint-results-debug.*
+                app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+              retention-days: 15
 
   integration-tests:
     name: Integration Tests
@@ -115,7 +146,73 @@ jobs:
           disable-animations: true
           script: ./gradlew :app:connectedDebugAndroidTest
 
-      - name: proves Save test results
+      - name: Show integration test results
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          
+          reports = sorted(
+              Path("app/build/outputs/androidTest-results")
+              .rglob("TEST-*.xml")
+          )
+          
+          passed = 0
+          failed = 0
+          skipped = 0
+          
+          print("=" * 60)
+          print("RESULTATS DE LES PROVES D'INTEGRACIÓ")
+          print("=" * 60)
+          
+          if not reports:
+              print("No s'han trobat informes XML de les proves.")
+          
+          for report in reports:
+              print(f"\nInforme: {report}")
+          
+              root = ET.parse(report).getroot()
+          
+              for test in root.iter("testcase"):
+                  name = test.get("name", "")
+                  classname = test.get("classname", "")
+                  duration = test.get("time", "0")
+          
+                  failure = test.find("failure")
+                  error = test.find("error")
+                  omitted = test.find("skipped")
+          
+                  if failure is not None or error is not None:
+                      failed += 1
+          
+                      detail = failure if failure is not None else error
+          
+                      print(f"\n[FAILED] {classname}.{name}")
+                      print(f"Durada: {duration} s")
+                      print(f"Error: {detail.get('message', '')}")
+                      print(detail.text or "")
+          
+                  elif omitted is not None:
+                      skipped += 1
+                      print(f"[SKIPPED] {classname}.{name}")
+          
+                  else:
+                      passed += 1
+                      print(f"[PASSED] {classname}.{name} ({duration} s)")
+          
+          print("\n" + "=" * 60)
+          print("RESUM FINAL")
+          print("=" * 60)
+          print(f"Total de proves: {passed + failed + skipped}")
+          print(f"Proves correctes: {passed}")
+          print(f"Proves fallides: {failed}")
+          print(f"Proves omeses: {skipped}")
+          print("=" * 60)
+          
+          PY
+
+      - name: Save test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
