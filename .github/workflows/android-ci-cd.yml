@@ -75,11 +75,10 @@ jobs:
             echo "Error: falta el secret GOOGLE_SERVICES_JSON"
             exit 1
           fi
-
+          
           printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-
           python3 -m json.tool app/google-services.json > /dev/null
-
+          
           echo "Configuració Firebase generada correctament."
 
       - name: Grant execute permission for gradlew
@@ -94,20 +93,20 @@ jobs:
           REPORT="app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt"
           
           if [ -f "$REPORT" ]; then
-          cat "$REPORT"
+            cat "$REPORT"
           else
-          echo "No s'ha generat l'informe de Lint"
+            echo "No s'ha generat l'informe de Lint"
           fi
 
-          - name: Desar informes Android Lint
-            if: always()
-            uses: actions/upload-artifact@v4
-            with:
-              name: android-lint-report
-              path: |
-                app/build/reports/lint-results-debug.*
-                app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
-              retention-days: 15
+      - name: Desar informes Android Lint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-lint-report
+          path: |
+            app/build/reports/lint-results-debug.*
+            app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          retention-days: 15
 
   integration-tests:
     name: Integration Tests
