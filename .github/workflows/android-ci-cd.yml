@@ -1,12 +1,20 @@
+
 name: AppFitnessIvanOrtega CI/CD
 
 on:
   push:
-    branches: [ "master" ]
+    branches: ["master"]
   pull_request:
-    branches: [ "master" ]
+    branches: ["master"]
+
+permissions:
+  contents: read
 
 jobs:
+
+  # ==========================================
+  # 1. UNIT TESTS
+  # ==========================================
   unit-tests:
     name: Unit Tests
     runs-on: ubuntu-latest
@@ -22,28 +30,54 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Generar configuració Firebase
+      - name: Generate and validate Firebase configuration
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          set -euo pipefail
+
           if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-            echo "Error: falta el secret GOOGLE_SERVICES_JSON"
+            echo "ERROR: GOOGLE_SERVICES_JSON secret is empty or unavailable."
             exit 1
           fi
 
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          mkdir -p app
+
+          if printf '%s' "$GOOGLE_SERVICES_JSON" | python3 -c '
+          import json, sys
+          try:
+              json.load(sys.stdin)
+              print("Valid raw JSON detected.")
+          except Exception:
+              sys.exit(1)
+          '; then
+
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+          else
+
+            echo "Raw JSON not detected. Trying Base64..."
+
+            printf '%s' "$GOOGLE_SERVICES_JSON" \
+              | base64 --decode > app/google-services.json
+
+            python3 -m json.tool app/google-services.json > /dev/null
+
+            echo "Base64 JSON decoded successfully."
+
+          fi
 
           python3 -m json.tool app/google-services.json > /dev/null
 
-          echo "Configuració Firebase generada correctament."
+          echo "Firebase configuration validated successfully."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build with Gradle
-        run: ./gradlew :app:testDebugUnitTest
+      - name: Run unit tests
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
 
-      - name: Desar informes de les proves unitàries
+      - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -52,13 +86,19 @@ jobs:
             app/build/reports/tests/
             app/build/test-results/
           retention-days: 15
+          if-no-files-found: warn
 
+
+  # ==========================================
+  # 2. ANDROID LINT
+  # ==========================================
   android-lint:
     name: Android Lint
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout code
+        uses: actions/checkout@v6
 
       - name: Configure Java
         uses: actions/setup-java@v5
@@ -67,38 +107,65 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Generar configuració Firebase
+      - name: Generate and validate Firebase configuration
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          set -euo pipefail
+
           if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-            echo "Error: falta el secret GOOGLE_SERVICES_JSON"
+            echo "ERROR: GOOGLE_SERVICES_JSON secret is empty or unavailable."
             exit 1
           fi
-          
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+          mkdir -p app
+
+          if printf '%s' "$GOOGLE_SERVICES_JSON" | python3 -c '
+          import json, sys
+          try:
+              json.load(sys.stdin)
+              print("Valid raw JSON detected.")
+          except Exception:
+              sys.exit(1)
+          '; then
+
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+          else
+
+            echo "Raw JSON not detected. Trying Base64..."
+
+            printf '%s' "$GOOGLE_SERVICES_JSON" \
+              | base64 --decode > app/google-services.json
+
+            python3 -m json.tool app/google-services.json > /dev/null
+
+            echo "Base64 JSON decoded successfully."
+
+          fi
+
           python3 -m json.tool app/google-services.json > /dev/null
-          
-          echo "Configuració Firebase generada correctament."
+
+          echo "Firebase configuration validated successfully."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build with Gradle
-        run: ./gradlew :app:lintDebug
+      - name: Run Android Lint
+        run: ./gradlew --no-daemon :app:lintDebug
 
       - name: Show errors, warnings and hints
         if: always()
         run: |
           REPORT="app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt"
-          
+
           if [ -f "$REPORT" ]; then
             cat "$REPORT"
           else
-            echo "No s'ha generat l'informe de Lint"
+            echo "Android Lint report not found."
           fi
 
-      - name: Desar informes Android Lint
+      - name: Upload Android Lint reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -107,46 +174,82 @@ jobs:
             app/build/reports/lint-results-debug.*
             app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
           retention-days: 15
+          if-no-files-found: warn
 
+
+  # ==========================================
+  # 3. INTEGRATION TESTS
+  # ==========================================
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest
 
-    needs: [ unit-tests, android-lint ]
+    needs:
+      - unit-tests
+      - android-lint
 
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout code
+        uses: actions/checkout@v6
 
-      - name: Configurar Java
+      - name: Configure Java
         uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: gradle
 
-      - name: Generar configuració Firebase
+      - name: Generate and validate Firebase configuration
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          set -euo pipefail
+
           if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-            echo "Error: falta el secret GOOGLE_SERVICES_JSON"
+            echo "ERROR: GOOGLE_SERVICES_JSON secret is empty or unavailable."
             exit 1
           fi
 
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          mkdir -p app
+
+          if printf '%s' "$GOOGLE_SERVICES_JSON" | python3 -c '
+          import json, sys
+          try:
+              json.load(sys.stdin)
+              print("Valid raw JSON detected.")
+          except Exception:
+              sys.exit(1)
+          '; then
+
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+          else
+
+            echo "Raw JSON not detected. Trying Base64..."
+
+            printf '%s' "$GOOGLE_SERVICES_JSON" \
+              | base64 --decode > app/google-services.json
+
+            python3 -m json.tool app/google-services.json > /dev/null
+
+            echo "Base64 JSON decoded successfully."
+
+          fi
 
           python3 -m json.tool app/google-services.json > /dev/null
 
-          echo "Configuració Firebase generada correctament."
+          echo "Firebase configuration validated successfully."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Enable KVM acceleration
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
@@ -158,7 +261,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: ./gradlew :app:connectedDebugAndroidTest
+          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
 
       - name: Show integration test results
         if: always()
@@ -166,67 +269,76 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
-          
+
           reports = sorted(
               Path("app/build/outputs/androidTest-results")
               .rglob("TEST-*.xml")
           )
-          
+
           passed = 0
           failed = 0
           skipped = 0
-          
+          report_errors = 0
+
           print("=" * 60)
-          print("RESULTATS DE LES PROVES D'INTEGRACIÓ")
+          print("INTEGRATION TEST RESULTS")
           print("=" * 60)
-          
+
           if not reports:
-              print("No s'han trobat informes XML de les proves.")
-          
+              print("No integration test XML reports found.")
+
           for report in reports:
-              print(f"\nInforme: {report}")
-          
-              root = ET.parse(report).getroot()
-          
+              print(f"\nReport: {report}")
+
+              try:
+                  root = ET.parse(report).getroot()
+              except ET.ParseError as error:
+                  report_errors += 1
+                  print(f"Invalid XML report: {error}")
+                  continue
+
               for test in root.iter("testcase"):
                   name = test.get("name", "")
                   classname = test.get("classname", "")
                   duration = test.get("time", "0")
-          
+
                   failure = test.find("failure")
                   error = test.find("error")
                   omitted = test.find("skipped")
-          
+
                   if failure is not None or error is not None:
                       failed += 1
-          
                       detail = failure if failure is not None else error
-          
+
                       print(f"\n[FAILED] {classname}.{name}")
-                      print(f"Durada: {duration} s")
+                      print(f"Duration: {duration} s")
                       print(f"Error: {detail.get('message', '')}")
                       print(detail.text or "")
-          
+
                   elif omitted is not None:
                       skipped += 1
                       print(f"[SKIPPED] {classname}.{name}")
-          
+
                   else:
                       passed += 1
-                      print(f"[PASSED] {classname}.{name} ({duration} s)")
-          
+                      print(
+                          f"[PASSED] {classname}.{name} "
+                          f"({duration} s)"
+                      )
+
           print("\n" + "=" * 60)
-          print("RESUM FINAL")
+          print("FINAL SUMMARY")
           print("=" * 60)
-          print(f"Total de proves: {passed + failed + skipped}")
-          print(f"Proves correctes: {passed}")
-          print(f"Proves fallides: {failed}")
-          print(f"Proves omeses: {skipped}")
+          print(f"Total tests: {passed + failed + skipped}")
+          print(f"Passed: {passed}")
+          print(f"Failed: {failed}")
+          print(f"Skipped: {skipped}")
+          print(f"Invalid reports: {report_errors}")
           print("=" * 60)
-          
+
           PY
 
-      - name: Save test results
+      - name: Upload integration test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -234,4 +346,6 @@ jobs:
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
+            app/build/outputs/androidTest-results/connected/
           retention-days: 15
+          if-no-files-found: warn
