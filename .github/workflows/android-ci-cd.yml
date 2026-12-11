@@ -22,26 +22,28 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Diagnose Firebase secret
+      - name: Generate Firebase configuration
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           python3 - <<'PY'
+          import json
           import os
 
-          content = os.environ.get("GOOGLE_SERVICES_JSON", "")
+          content = os.environ["GOOGLE_SERVICES_JSON"].lstrip("\ufeff").strip()
 
-          print("Secret exists:", bool(content))
-          print("Secret length:", len(content))
-          print("First character code:",
-                ord(content[0]) if content else "EMPTY")
-          print("Starts with {:", content.lstrip().startswith("{"))
-          print("Starts with BOM:", content.startswith("\ufeff"))
-          print("Looks like Base64:", content.strip().startswith("ey"))
+          data = json.loads(content)
 
-          if content:
-              print("First non-whitespace character:",
-                    repr(content.lstrip()[:1]))
+          if not isinstance(data, dict):
+              raise SystemExit("Invalid Firebase JSON root")
+
+          if "project_info" not in data or "client" not in data:
+              raise SystemExit("Missing Firebase configuration fields")
+
+          with open("app/google-services.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+
+          print("Firebase configuration generated successfully!")
           PY
 
       - name: Grant execute permission for gradlew
@@ -64,26 +66,28 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Diagnose Firebase secret
+      - name: Generate Firebase configuration
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           python3 - <<'PY'
+          import json
           import os
 
-          content = os.environ.get("GOOGLE_SERVICES_JSON", "")
+          content = os.environ["GOOGLE_SERVICES_JSON"].lstrip("\ufeff").strip()
 
-          print("Secret exists:", bool(content))
-          print("Secret length:", len(content))
-          print("First character code:",
-                ord(content[0]) if content else "EMPTY")
-          print("Starts with {:", content.lstrip().startswith("{"))
-          print("Starts with BOM:", content.startswith("\ufeff"))
-          print("Looks like Base64:", content.strip().startswith("ey"))
+          data = json.loads(content)
 
-          if content:
-              print("First non-whitespace character:",
-                    repr(content.lstrip()[:1]))
+          if not isinstance(data, dict):
+              raise SystemExit("Invalid Firebase JSON root")
+
+          if "project_info" not in data or "client" not in data:
+              raise SystemExit("Missing Firebase configuration fields")
+
+          with open("app/google-services.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+
+          print("Firebase configuration generated successfully!")
           PY
 
       - name: Grant execute permission for gradlew
@@ -110,26 +114,28 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Diagnose Firebase secret
+      - name: Generate Firebase configuration
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           python3 - <<'PY'
+          import json
           import os
 
-          content = os.environ.get("GOOGLE_SERVICES_JSON", "")
+          content = os.environ["GOOGLE_SERVICES_JSON"].lstrip("\ufeff").strip()
 
-          print("Secret exists:", bool(content))
-          print("Secret length:", len(content))
-          print("First character code:",
-                ord(content[0]) if content else "EMPTY")
-          print("Starts with {:", content.lstrip().startswith("{"))
-          print("Starts with BOM:", content.startswith("\ufeff"))
-          print("Looks like Base64:", content.strip().startswith("ey"))
+          data = json.loads(content)
 
-          if content:
-              print("First non-whitespace character:",
-                    repr(content.lstrip()[:1]))
+          if not isinstance(data, dict):
+              raise SystemExit("Invalid Firebase JSON root")
+
+          if "project_info" not in data or "client" not in data:
+              raise SystemExit("Missing Firebase configuration fields")
+
+          with open("app/google-services.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+
+          print("Firebase configuration generated successfully!")
           PY
 
       - name: Grant execute permission for gradlew
