@@ -1,4 +1,4 @@
-name: FitnessAppA CI/CD
+name: AppFitnessIvanOrtega CI/CD
 
 on:
   push:
@@ -26,3 +26,23 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew :app:testDebugUnitTest
+
+  android-lint:
+    name: Android Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Configure Java
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew :app:lintDebug
