@@ -1,4 +1,4 @@
-name: AppFitnessIvanOrtega
+name: AppFitnessIvanOrtega CI/CD
 
 on:
   push:
