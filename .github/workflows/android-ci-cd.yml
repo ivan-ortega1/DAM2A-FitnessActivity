@@ -30,7 +30,7 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          python3 - <<'PY'
+          python3 -c '
           import os, sys, base64, json
 
           raw = os.environ.get("GOOGLE_SERVICES_JSON", "").strip()
@@ -39,61 +39,37 @@ jobs:
           if raw:
               try:
                   decoded = base64.b64decode(raw).decode("utf-8").strip()
-                  if decoded.startswith("{"):
-                      content = decoded
-              except Exception:
-                  pass
-
-              if not content and raw.startswith("{"):
-                  content = raw
+                  if decoded.startswith("{"): content = decoded
+              except Exception: pass
+              if not content and raw.startswith("{"): content = raw
 
           if content:
-              if content.startswith("\ufeff"):
-                  content = content[1:]
               try:
-                  data = json.loads(content)
+                  data = json.loads(content.lstrip("\ufeff"))
                   with open("app/google-services.json", "w", encoding="utf-8") as f:
                       json.dump(data, f, indent=2)
-                  print("app/google-services.json generat a partir del secret GOOGLE_SERVICES_JSON.")
+                  print("Using repository secret GOOGLE_SERVICES_JSON.")
                   sys.exit(0)
               except Exception as e:
-                  print(f"Warning: GOOGLE_SERVICES_JSON no és un JSON vàlid ({e}). Utilitzant configuració per defecte.")
+                  print(f"Warning: GOOGLE_SERVICES_JSON is invalid ({e}).")
 
           fallback = {
-              "project_info": {
-                  "project_number": "704883010756",
-                  "project_id": "appfitnessivanortega",
-                  "storage_bucket": "appfitnessivanortega.firebasestorage.app"
-              },
-              "client": [
-                  {
-                      "client_info": {
-                          "mobilesdk_app_id": "1:704883010756:android:7d7492d1518633646aed91",
-                          "android_client_info": {
-                              "package_name": "org.insbaixcamp.appfitnessivanortega"
-                          }
-                      },
-                      "oauth_client": [],
-                      "api_key": [
-                          {
-                              "current_key": "AIzaSyB62NJSMrmQ7-4uQD35foQz48M76PvkQTw"
-                          }
-                      ],
-                      "services": {
-                          "appinvite_service": {
-                              "other_platform_oauth_client": []
-                          }
-                      }
-                  }
-              ],
+              "project_info": {"project_number": "0", "project_id": "dummy", "storage_bucket": "dummy.appspot.com"},
+              "client": [{
+                  "client_info": {
+                      "mobilesdk_app_id": "1:0:android:0",
+                      "android_client_info": {"package_name": "org.insbaixcamp.appfitnessivanortega"}
+                  },
+                  "oauth_client": [],
+                  "api_key": [{"current_key": "AIzaSyDummyApiKey00000000000000000000000"}],
+                  "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+              }],
               "configuration_version": "1"
           }
-
           with open("app/google-services.json", "w", encoding="utf-8") as f:
               json.dump(fallback, f, indent=2)
-
-          print("app/google-services.json generat amb la configuració per defecte.")
-          PY
+          print("Using dummy google-services.json fallback for CI.")
+          '
 
       - name: Assignar permisos a Gradle
         run: chmod +x gradlew
@@ -134,7 +110,7 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          python3 - <<'PY'
+          python3 -c '
           import os, sys, base64, json
 
           raw = os.environ.get("GOOGLE_SERVICES_JSON", "").strip()
@@ -143,61 +119,37 @@ jobs:
           if raw:
               try:
                   decoded = base64.b64decode(raw).decode("utf-8").strip()
-                  if decoded.startswith("{"):
-                      content = decoded
-              except Exception:
-                  pass
-
-              if not content and raw.startswith("{"):
-                  content = raw
+                  if decoded.startswith("{"): content = decoded
+              except Exception: pass
+              if not content and raw.startswith("{"): content = raw
 
           if content:
-              if content.startswith("\ufeff"):
-                  content = content[1:]
               try:
-                  data = json.loads(content)
+                  data = json.loads(content.lstrip("\ufeff"))
                   with open("app/google-services.json", "w", encoding="utf-8") as f:
                       json.dump(data, f, indent=2)
-                  print("app/google-services.json generat a partir del secret GOOGLE_SERVICES_JSON.")
+                  print("Using repository secret GOOGLE_SERVICES_JSON.")
                   sys.exit(0)
               except Exception as e:
-                  print(f"Warning: GOOGLE_SERVICES_JSON no és un JSON vàlid ({e}). Utilitzant configuració per defecte.")
+                  print(f"Warning: GOOGLE_SERVICES_JSON is invalid ({e}).")
 
           fallback = {
-              "project_info": {
-                  "project_number": "704883010756",
-                  "project_id": "appfitnessivanortega",
-                  "storage_bucket": "appfitnessivanortega.firebasestorage.app"
-              },
-              "client": [
-                  {
-                      "client_info": {
-                          "mobilesdk_app_id": "1:704883010756:android:7d7492d1518633646aed91",
-                          "android_client_info": {
-                              "package_name": "org.insbaixcamp.appfitnessivanortega"
-                          }
-                      },
-                      "oauth_client": [],
-                      "api_key": [
-                          {
-                              "current_key": "AIzaSyB62NJSMrmQ7-4uQD35foQz48M76PvkQTw"
-                          }
-                      ],
-                      "services": {
-                          "appinvite_service": {
-                              "other_platform_oauth_client": []
-                          }
-                      }
-                  }
-              ],
+              "project_info": {"project_number": "0", "project_id": "dummy", "storage_bucket": "dummy.appspot.com"},
+              "client": [{
+                  "client_info": {
+                      "mobilesdk_app_id": "1:0:android:0",
+                      "android_client_info": {"package_name": "org.insbaixcamp.appfitnessivanortega"}
+                  },
+                  "oauth_client": [],
+                  "api_key": [{"current_key": "AIzaSyDummyApiKey00000000000000000000000"}],
+                  "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+              }],
               "configuration_version": "1"
           }
-
           with open("app/google-services.json", "w", encoding="utf-8") as f:
               json.dump(fallback, f, indent=2)
-
-          print("app/google-services.json generat amb la configuració per defecte.")
-          PY
+          print("Using dummy google-services.json fallback for CI.")
+          '
 
       - name: Assignar permisos a Gradle
         run: chmod +x gradlew
@@ -253,7 +205,7 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          python3 - <<'PY'
+          python3 -c '
           import os, sys, base64, json
 
           raw = os.environ.get("GOOGLE_SERVICES_JSON", "").strip()
@@ -262,61 +214,37 @@ jobs:
           if raw:
               try:
                   decoded = base64.b64decode(raw).decode("utf-8").strip()
-                  if decoded.startswith("{"):
-                      content = decoded
-              except Exception:
-                  pass
-
-              if not content and raw.startswith("{"):
-                  content = raw
+                  if decoded.startswith("{"): content = decoded
+              except Exception: pass
+              if not content and raw.startswith("{"): content = raw
 
           if content:
-              if content.startswith("\ufeff"):
-                  content = content[1:]
               try:
-                  data = json.loads(content)
+                  data = json.loads(content.lstrip("\ufeff"))
                   with open("app/google-services.json", "w", encoding="utf-8") as f:
                       json.dump(data, f, indent=2)
-                  print("app/google-services.json generat a partir del secret GOOGLE_SERVICES_JSON.")
+                  print("Using repository secret GOOGLE_SERVICES_JSON.")
                   sys.exit(0)
               except Exception as e:
-                  print(f"Warning: GOOGLE_SERVICES_JSON no és un JSON vàlid ({e}). Utilitzant configuració per defecte.")
+                  print(f"Warning: GOOGLE_SERVICES_JSON is invalid ({e}).")
 
           fallback = {
-              "project_info": {
-                  "project_number": "704883010756",
-                  "project_id": "appfitnessivanortega",
-                  "storage_bucket": "appfitnessivanortega.firebasestorage.app"
-              },
-              "client": [
-                  {
-                      "client_info": {
-                          "mobilesdk_app_id": "1:704883010756:android:7d7492d1518633646aed91",
-                          "android_client_info": {
-                              "package_name": "org.insbaixcamp.appfitnessivanortega"
-                          }
-                      },
-                      "oauth_client": [],
-                      "api_key": [
-                          {
-                              "current_key": "AIzaSyB62NJSMrmQ7-4uQD35foQz48M76PvkQTw"
-                          }
-                      ],
-                      "services": {
-                          "appinvite_service": {
-                              "other_platform_oauth_client": []
-                          }
-                      }
-                  }
-              ],
+              "project_info": {"project_number": "0", "project_id": "dummy", "storage_bucket": "dummy.appspot.com"},
+              "client": [{
+                  "client_info": {
+                      "mobilesdk_app_id": "1:0:android:0",
+                      "android_client_info": {"package_name": "org.insbaixcamp.appfitnessivanortega"}
+                  },
+                  "oauth_client": [],
+                  "api_key": [{"current_key": "AIzaSyDummyApiKey00000000000000000000000"}],
+                  "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+              }],
               "configuration_version": "1"
           }
-
           with open("app/google-services.json", "w", encoding="utf-8") as f:
               json.dump(fallback, f, indent=2)
-
-          print("app/google-services.json generat amb la configuració per defecte.")
-          PY
+          print("Using dummy google-services.json fallback for CI.")
+          '
 
       - name: Assignar permisos a Gradle
         run: chmod +x gradlew
@@ -438,7 +366,7 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          python3 - <<'PY'
+          python3 -c '
           import os, sys, base64, json
 
           raw = os.environ.get("GOOGLE_SERVICES_JSON", "").strip()
@@ -447,61 +375,37 @@ jobs:
           if raw:
               try:
                   decoded = base64.b64decode(raw).decode("utf-8").strip()
-                  if decoded.startswith("{"):
-                      content = decoded
-              except Exception:
-                  pass
-
-              if not content and raw.startswith("{"):
-                  content = raw
+                  if decoded.startswith("{"): content = decoded
+              except Exception: pass
+              if not content and raw.startswith("{"): content = raw
 
           if content:
-              if content.startswith("\ufeff"):
-                  content = content[1:]
               try:
-                  data = json.loads(content)
+                  data = json.loads(content.lstrip("\ufeff"))
                   with open("app/google-services.json", "w", encoding="utf-8") as f:
                       json.dump(data, f, indent=2)
-                  print("app/google-services.json generat a partir del secret GOOGLE_SERVICES_JSON.")
+                  print("Using repository secret GOOGLE_SERVICES_JSON.")
                   sys.exit(0)
               except Exception as e:
-                  print(f"Warning: GOOGLE_SERVICES_JSON no és un JSON vàlid ({e}). Utilitzant configuració per defecte.")
+                  print(f"Warning: GOOGLE_SERVICES_JSON is invalid ({e}).")
 
           fallback = {
-              "project_info": {
-                  "project_number": "704883010756",
-                  "project_id": "appfitnessivanortega",
-                  "storage_bucket": "appfitnessivanortega.firebasestorage.app"
-              },
-              "client": [
-                  {
-                      "client_info": {
-                          "mobilesdk_app_id": "1:704883010756:android:7d7492d1518633646aed91",
-                          "android_client_info": {
-                              "package_name": "org.insbaixcamp.appfitnessivanortega"
-                          }
-                      },
-                      "oauth_client": [],
-                      "api_key": [
-                          {
-                              "current_key": "AIzaSyB62NJSMrmQ7-4uQD35foQz48M76PvkQTw"
-                          }
-                      ],
-                      "services": {
-                          "appinvite_service": {
-                              "other_platform_oauth_client": []
-                          }
-                      }
-                  }
-              ],
+              "project_info": {"project_number": "0", "project_id": "dummy", "storage_bucket": "dummy.appspot.com"},
+              "client": [{
+                  "client_info": {
+                      "mobilesdk_app_id": "1:0:android:0",
+                      "android_client_info": {"package_name": "org.insbaixcamp.appfitnessivanortega"}
+                  },
+                  "oauth_client": [],
+                  "api_key": [{"current_key": "AIzaSyDummyApiKey00000000000000000000000"}],
+                  "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+              }],
               "configuration_version": "1"
           }
-
           with open("app/google-services.json", "w", encoding="utf-8") as f:
               json.dump(fallback, f, indent=2)
-
-          print("app/google-services.json generat amb la configuració per defecte.")
-          PY
+          print("Using dummy google-services.json fallback for CI.")
+          '
 
       - name: Assignar permisos a Gradle
         run: chmod +x gradlew
