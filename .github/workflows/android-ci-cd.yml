@@ -19,11 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Configure Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-
       - name: Configurar JDK 17
         uses: actions/setup-java@v5
         with:
@@ -84,7 +79,7 @@ jobs:
 
       - name: Desar informes de les proves unitàries
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: unit-tests-report
           path: |
@@ -103,11 +98,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-
-      - name: Configure Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
 
       - name: Configurar JDK 17
         uses: actions/setup-java@v5
@@ -180,7 +170,7 @@ jobs:
 
       - name: Desar informes Android Lint
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: android-lint-report
           path: |
@@ -203,11 +193,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-
-      - name: Configure Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
 
       - name: Configurar JDK 17
         uses: actions/setup-java@v5
@@ -348,7 +333,7 @@ jobs:
 
       - name: Desar resultats de les proves
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: integration-tests-report
           path: |
@@ -369,11 +354,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-
-      - name: Configure Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
 
       - name: Configurar JDK 17
         uses: actions/setup-java@v5
@@ -434,7 +414,7 @@ jobs:
         run: ./gradlew :app:assembleDebug
 
       - name: Publicar APK com a artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: FitnessAppA-debug
           path: app/build/outputs/apk/debug/app-debug.apk
